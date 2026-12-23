@@ -6,27 +6,41 @@
 
 <style>
   .scroll-balloon {
-    --balloon-width: 1.18rem;
-    --balloon-height: 1.82rem;
-    --balloon-top: calc(0.75rem + env(safe-area-inset-top));
-    --balloon-bottom: calc(5.5rem + env(safe-area-inset-bottom));
-    --balloon-edge: calc(1px + env(safe-area-inset-left));
+    --balloon-width: 2.45rem;
+    --balloon-height: 3.65rem;
+    --balloon-top: calc(1.25rem + env(safe-area-inset-top));
+    --balloon-bottom: calc(5rem + env(safe-area-inset-bottom));
+    --balloon-lane: max(4rem, calc((100vw - 72rem) / 2));
+    --balloon-travel: min(3rem, calc((var(--balloon-lane) - var(--balloon-width)) * 0.7));
+    --balloon-edge: calc((var(--balloon-lane) - var(--balloon-width) - var(--balloon-travel)) / 2);
+    --balloon-direction: 1;
     position: fixed;
     z-index: 15;
     bottom: var(--balloon-bottom);
-    left: var(--balloon-edge);
+    left: max(var(--balloon-edge), env(safe-area-inset-left));
     display: none;
     width: var(--balloon-width);
     height: var(--balloon-height);
     pointer-events: none;
-    transform: translateY(calc(
-      (var(--balloon-top) + var(--balloon-bottom) + var(--balloon-height) - 100dvh)
-      * var(--scroll-progress, 0)
-    ));
+    transform-origin: 50% 80%;
+    transform:
+      translate(
+        calc(var(--balloon-direction) * var(--balloon-travel) * var(--balloon-drift, 0.5)),
+        calc((var(--balloon-top) + var(--balloon-bottom) + var(--balloon-height) - 100dvh) * var(--scroll-progress, 0))
+      )
+      rotate(calc(var(--balloon-direction) * var(--balloon-tilt, 0deg)));
   }
 
-  :global(html.fx-motion) .scroll-balloon[data-balloon-ready] {
-    display: block;
+  @media (min-width: 48rem) and (not (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
+    :global(html.fx-motion) .scroll-balloon[data-balloon-ready] {
+      display: block;
+    }
+
+    :global(html[data-nav-placement="left"]) .scroll-balloon {
+      --balloon-direction: -1;
+      right: max(var(--balloon-edge), env(safe-area-inset-right));
+      left: auto;
+    }
   }
 
   .balloon-envelope {
@@ -63,28 +77,6 @@
     background: linear-gradient(155deg, var(--balloon-basket-fill), var(--balloon-basket-shade));
     border: 1px solid var(--balloon-basket-shade);
   }
-
-  @media (width >= 48rem) {
-    .scroll-balloon {
-      --balloon-width: 2.45rem;
-      --balloon-height: 3.65rem;
-      --balloon-top: calc(1.25rem + env(safe-area-inset-top));
-      --balloon-bottom: calc(5rem + env(safe-area-inset-bottom));
-      --balloon-edge: max(0.85rem, calc((100% - 72rem) / 4 - 0.8rem));
-      left: max(var(--balloon-edge), env(safe-area-inset-left));
-    }
-
-    :global(html[data-nav-placement="left"]) .scroll-balloon {
-      right: max(var(--balloon-edge), env(safe-area-inset-right));
-      left: auto;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :global(html.fx-motion) .scroll-balloon[data-balloon-ready] {
-      display: none;
-    }
-  }
 </style>
 
 <script>
@@ -92,7 +84,9 @@
 
   if (balloon) {
     const root = document.documentElement;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const flightAllowed = window.matchMedia(
+      "(min-width: 48rem) and (not (pointer: coarse)) and (prefers-reduced-motion: no-preference)",
+    );
     let frame = 0;
     let lastProgress = -1;
 
@@ -104,7 +98,12 @@
         : 0;
       if (progress === lastProgress) return;
       lastProgress = progress;
+      // Combine two waves so the sideways turns vary in size and spacing.
+      const drift = progress * 4.7 * Math.PI - 0.7;
+      const gust = progress * 10.4 * Math.PI + 0.25;
       balloon.style.setProperty("--scroll-progress", String(progress));
+      balloon.style.setProperty("--balloon-drift", String(0.5 + 0.36 * Math.sin(drift) + 0.13 * Math.sin(gust)));
+      balloon.style.setProperty("--balloon-tilt", `${5 * Math.cos(drift) + 2 * Math.cos(gust)}deg`);
     };
 
     const schedule = () => {
@@ -114,7 +113,7 @@
     const sizeObserver = new ResizeObserver(schedule);
 
     const syncMotion = () => {
-      const enabled = root.classList.contains("fx-motion") && !reducedMotion.matches;
+      const enabled = root.classList.contains("fx-motion") && flightAllowed.matches;
       if (enabled === balloon.hasAttribute("data-balloon-ready")) return;
       if (enabled) {
         update();
@@ -134,7 +133,7 @@
     };
 
     root.addEventListener("motionchange", syncMotion);
-    reducedMotion.addEventListener("change", syncMotion);
+    flightAllowed.addEventListener("change", syncMotion);
     syncMotion();
   }
 </script>
