@@ -1,0 +1,140 @@
+<div class="scroll-balloon" data-scroll-balloon aria-hidden="true">
+  <span class="balloon-envelope"></span>
+  <span class="balloon-lines"></span>
+  <span class="balloon-basket"></span>
+</div>
+
+<style>
+  .scroll-balloon {
+    --balloon-width: 1.18rem;
+    --balloon-height: 1.82rem;
+    --balloon-top: calc(0.75rem + env(safe-area-inset-top));
+    --balloon-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    --balloon-edge: calc(1px + env(safe-area-inset-left));
+    position: fixed;
+    z-index: 15;
+    bottom: var(--balloon-bottom);
+    left: var(--balloon-edge);
+    display: none;
+    width: var(--balloon-width);
+    height: var(--balloon-height);
+    pointer-events: none;
+    transform: translateY(calc(
+      (var(--balloon-top) + var(--balloon-bottom) + var(--balloon-height) - 100dvh)
+      * var(--scroll-progress, 0)
+    ));
+  }
+
+  :global(html.fx-motion) .scroll-balloon[data-balloon-ready] {
+    display: block;
+  }
+
+  .balloon-envelope {
+    position: absolute;
+    inset: 0 0 28%;
+    border: 1px solid var(--balloon-seam);
+    border-radius: 50% 50% 46% 46% / 45% 45% 58% 58%;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 25% 19%, color-mix(in oklab, var(--page) 48%, transparent), transparent 61%),
+      linear-gradient(108deg, var(--balloon-fabric) 35%, var(--balloon-seam));
+  }
+
+  .balloon-envelope::before {
+    content: "";
+    position: absolute;
+    inset: 0 30%;
+    border-inline: 1px solid color-mix(in oklab, var(--balloon-seam) 48%, transparent);
+    border-radius: 50%;
+    background: linear-gradient(120deg, var(--balloon-highlight) 30%, var(--balloon-stripe));
+  }
+
+  .balloon-lines {
+    position: absolute;
+    inset: 66% 32% 11%;
+    border-inline: 1px solid var(--accent);
+    transform: perspective(1.25rem) rotateX(-30deg);
+  }
+
+  .balloon-basket {
+    position: absolute;
+    inset: 83% 30% 0;
+    border-radius: 20% 20% 35% 35%;
+    background: linear-gradient(155deg, var(--balloon-basket-fill), var(--balloon-basket-shade));
+    border: 1px solid var(--balloon-basket-shade);
+  }
+
+  @media (width >= 48rem) {
+    .scroll-balloon {
+      --balloon-width: 2.45rem;
+      --balloon-height: 3.65rem;
+      --balloon-top: calc(1.25rem + env(safe-area-inset-top));
+      --balloon-bottom: calc(5rem + env(safe-area-inset-bottom));
+      --balloon-edge: max(0.85rem, calc((100% - 72rem) / 4 - 0.8rem));
+      left: max(var(--balloon-edge), env(safe-area-inset-left));
+    }
+
+    :global(html[data-nav-placement="left"]) .scroll-balloon {
+      right: max(var(--balloon-edge), env(safe-area-inset-right));
+      left: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.fx-motion) .scroll-balloon[data-balloon-ready] {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const balloon = document.querySelector<HTMLElement>("[data-scroll-balloon]");
+
+  if (balloon) {
+    const root = document.documentElement;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let lastProgress = -1;
+
+    const update = () => {
+      frame = 0;
+      const scrollRange = root.scrollHeight - root.clientHeight;
+      const progress = scrollRange > 0
+        ? Math.min(1, Math.max(0, window.scrollY / scrollRange))
+        : 0;
+      if (progress === lastProgress) return;
+      lastProgress = progress;
+      balloon.style.setProperty("--scroll-progress", String(progress));
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    const sizeObserver = new ResizeObserver(schedule);
+
+    const syncMotion = () => {
+      const enabled = root.classList.contains("fx-motion") && !reducedMotion.matches;
+      if (enabled === balloon.hasAttribute("data-balloon-ready")) return;
+      if (enabled) {
+        update();
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule);
+        window.addEventListener("pageshow", schedule);
+        sizeObserver.observe(document.body);
+      } else {
+        window.removeEventListener("scroll", schedule);
+        window.removeEventListener("resize", schedule);
+        window.removeEventListener("pageshow", schedule);
+        sizeObserver.disconnect();
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      balloon.toggleAttribute("data-balloon-ready", enabled);
+    };
+
+    root.addEventListener("motionchange", syncMotion);
+    reducedMotion.addEventListener("change", syncMotion);
+    syncMotion();
+  }
+</script>

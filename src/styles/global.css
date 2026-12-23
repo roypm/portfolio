@@ -414,6 +414,12 @@ html[data-palette="night"] {
   --accent-soft: color-mix(in oklab, var(--color-pacific-cyan-500) 14%, transparent);
   --rule: color-mix(in oklab, var(--color-charcoal-blue-500) 16%, transparent);
   --rule-strong: color-mix(in oklab, var(--color-charcoal-blue-500) 32%, transparent);
+  --balloon-fabric: color-mix(in oklab, oklch(0.65 0.13 192) 84%, var(--accent));
+  --balloon-seam: color-mix(in oklab, oklch(0.43 0.085 195) 86%, var(--accent));
+  --balloon-stripe: oklch(0.77 0.146 67);
+  --balloon-highlight: oklch(0.91 0.116 90);
+  --balloon-basket-fill: oklch(0.65 0.10 67);
+  --balloon-basket-shade: oklch(0.43 0.075 61);
 
   --fx-glass-bg: color-mix(in oklab, var(--color-tea-green-800) 64%, transparent);
   --fx-glass-border: color-mix(in oklab, var(--color-charcoal-blue-500) 12%, transparent);
@@ -875,31 +881,6 @@ html.fx-motion [data-nav-liquid] {
   border-color: color-mix(in oklab, var(--accent) 70%, transparent);
   color: var(--page);
   box-shadow: var(--fx-shadow);
-}
-
-[data-scroll-piece] {
-  position: absolute;
-  left: calc(var(--piece-x) - var(--piece-size) / 2);
-  top: calc(var(--piece-y) - var(--piece-size) / 2);
-  width: var(--piece-size);
-  aspect-ratio: 1;
-  color: var(--piece-color);
-  opacity: var(--piece-opacity, 1);
-  pointer-events: none;
-}
-
-[data-scroll-piece] svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-html.fx-motion [data-scroll-dot] {
-  opacity: 0;
-}
-
-html:not(.fx-motion) [data-scroll-scene] {
-  display: none;
 }
 
 .nav-travel-marker {
