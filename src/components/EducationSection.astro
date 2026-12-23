@@ -115,7 +115,9 @@ const coursePlaceholders = [0, 1];
                   {entry.data.certificate && (
                     <ExternalLink
                       class="fx-link-underline inline-flex items-center gap-1.5 text-sm text-pacific-cyan-500"
-                      href={entry.data.certificate}
+                      href={entry.data.certificate.startsWith("/")
+                        ? `${import.meta.env.BASE_URL}${entry.data.certificate.slice(1)}`
+                        : entry.data.certificate}
                     >
                       <FileText size={15} aria-hidden="true" />
                       {t("education.certificate")}

@@ -1039,45 +1039,6 @@ html:not(.fx-motion) [data-scroll-scene] {
   background: radial-gradient(circle, var(--fx-glow-b), transparent 68%);
 }
 
-/* Form fields are underlines, not boxes. */
-.field {
-  width: 100%;
-  padding: 0.6rem 0.1rem;
-  border: 0;
-  border-bottom: 1px solid var(--rule-strong);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink-strong);
-  font-size: 1rem;
-  transition:
-    border-color 220ms ease,
-    box-shadow 220ms ease;
-}
-
-.field::placeholder {
-  color: var(--ink-muted);
-}
-
-.field:focus-visible {
-  border-color: var(--accent);
-  box-shadow: 0 1px 0 0 var(--accent);
-  outline: none;
-}
-
-[data-contact-status] {
-  transition: color 200ms ease;
-}
-
-[data-contact-status][data-state="success"] {
-  color: var(--accent);
-  animation: fx-status-in 350ms ease both;
-}
-
-[data-contact-status][data-state="error"] {
-  color: var(--color-charcoal-blue-300);
-  animation: fx-status-shake 350ms ease both;
-}
-
 .fx-button {
   position: relative;
   overflow: hidden;
@@ -1096,21 +1057,6 @@ html:not(.fx-motion) [data-scroll-scene] {
 
 .fx-button:hover::after {
   opacity: 1;
-}
-
-form[aria-busy="true"] .fx-button {
-  cursor: wait;
-}
-
-form[aria-busy="true"] .fx-button::before {
-  width: 0.9rem;
-  height: 0.9rem;
-  margin-right: 0.5rem;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 9999px;
-  content: "";
-  animation: fx-spin 700ms linear infinite;
 }
 
 /* Editorial project cards: no frame, the image and the rule carry the structure. */
@@ -1298,12 +1244,6 @@ html.fx-motion [data-timeline-line][data-reveal="in"] {
   }
 }
 
-@keyframes fx-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes fx-line-in {
   from {
     opacity: 0;
@@ -1312,26 +1252,6 @@ html.fx-motion [data-timeline-line][data-reveal="in"] {
   to {
     opacity: 1;
     transform: scaleX(1);
-  }
-}
-
-@keyframes fx-status-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.25rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fx-status-shake {
-  25% {
-    transform: translateX(-0.25rem);
-  }
-  75% {
-    transform: translateX(0.25rem);
   }
 }
 

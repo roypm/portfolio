@@ -18,18 +18,16 @@ Visitor-facing copy may exist in Spanish and Catalan only inside the locale cont
 
 # Git
 
-- `main` is deployed. Cloudflare Workers publishes this branch. Do not commit directly to it.
+- `main` is deployed by GitHub Actions to GitHub Pages. Do not commit directly to it.
 - `develop` is the working branch. Commit there.
 - Ship with a pull request from `develop` into `main`.
 - CI runs on that pull request and must pass before merge. `main` is protected, so a failing check blocks the merge.
-- CI, in order: `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm test`, `pnpm build`, and `pnpm exec wrangler deploy --dry-run`.
-- `pnpm check` generates the Worker types and then type-checks the whole project. `pnpm test` runs the contact form suite in the Workers runtime. The dry run validates the deploy without publishing.
+- CI installs the locked dependencies, type-checks Astro, builds and tests the static site, and runs a dry run of the Cloudflare fallback.
 
 # Publishing
 
-- Cloudflare Workers, as static assets. The site stays pre-rendered. No Cloudflare adapter until a route needs a server.
-- Build command: `pnpm build`. Deploy command: `pnpm exec wrangler deploy`. `pnpm deploy` runs both.
-- Workers Builds on `main`: build with `pnpm build`, then deploy with `pnpm exec wrangler deploy`.
+- The site is pre-rendered by Astro. The GitHub Pages workflow builds with `pnpm build` and uses the path reported by GitHub Pages.
+- `pnpm deploy` can still publish the static build to the existing Cloudflare Worker as a migration fallback.
 - Canonical URL: https://www.roypm.es
 - `roypm.es` redirects to `https://www.roypm.es`
 
@@ -51,7 +49,7 @@ Order:
 4. Projects: one MDX entry per project (screenshot, stack, link)
 5. Experience: one MDX entry per role (place, dates, what was done)
 6. Education: qualifications on a timeline, then short courses. A course may link a PDF certificate
-7. Contact: on a wide screen, two columns. The first is a call to get in touch and a short line about an idea, a proposal, or a job offer. The second is a compact form: name, email, message, and a send button. On a narrow screen those columns stack. The send button delivers the message. On success it clears the form. On failure it keeps the values and shows an error
+7. Contact: a short invitation and a link to LinkedIn.
 
 A project gets its own URL only when it needs a long writeup.
 
@@ -59,7 +57,7 @@ A project gets its own URL only when it needs a long writeup.
 
 - Intro, bio, and focus are one block. On a wide screen, photo, name, role, sentence, and the GitHub and LinkedIn links sit in one column, and bio plus focus sit in the other. On a narrow screen those columns stack. The profile links sit under the sentence, each with its icon and name, at the same size as the role.
 - Projects, experience, education, and contact each open with a full-width accent line, and the heading sits just under it. Bio and focus have no line.
-- Contact is two columns on a wide screen and one column on a narrow screen. The call and the short line sit in the first column. The compact form sits in the second.
+- Contact keeps the invitation and LinkedIn link in a single column.
 - The contact call to action is a fixed bubble at the bottom-right. On a wide screen it is an elongated pill with the label. On a narrow screen it is a circle with the icon only. The bubble jumps to the contact section.
 - Projects are cards in a grid: two columns, three when the screen is wide enough. Card order: screenshot, title, one line, stack, link.
 - Experience is a vertical timeline. Each role is a dot, and a line connects it to the next dot downward. Entry order beside the dot: role, place, dates, what was done.
