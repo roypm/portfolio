@@ -31,11 +31,11 @@ jobs:
       - name: Check types
         run: pnpm check
 
-      - name: Run tests
-        run: pnpm test
-
       - name: Build the site
         run: pnpm build
 
-      - name: Check the deploy without publishing
+      - name: Test the static site
+        run: pnpm test
+
+      - name: Check the Cloudflare fallback without publishing
         run: pnpm exec wrangler deploy --dry-run

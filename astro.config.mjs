@@ -2,9 +2,11 @@
 import { defineConfig, fontProviders } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
+import { env } from "node:process";
 
 export default defineConfig({
-  site: "https://www.roypm.es",
+  site: env.PAGES_ORIGIN || "https://www.roypm.es",
+  base: env.PAGES_BASE_PATH || "/",
   trailingSlash: "always",
   i18n: {
     locales: ["es", "en", "ca"],

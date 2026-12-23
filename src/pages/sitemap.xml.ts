@@ -1,20 +1,22 @@
 import type { APIRoute } from "astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { defaultLocale, locales } from "../i18n/ui";
 
 export const prerender = true;
 
-const pages = [
-  { locale: "es", url: "https://www.roypm.es/" },
-  { locale: "en", url: "https://www.roypm.es/en/" },
-  { locale: "ca", url: "https://www.roypm.es/ca/" },
-] as const;
-
-export const GET: APIRoute = () => {
+export const GET: APIRoute = ({ site }) => {
+  const origin = site ?? new URL("https://www.roypm.es");
+  const pages = locales.map((locale) => ({
+    locale,
+    url: new URL(getRelativeLocaleUrl(locale), origin),
+  }));
+  const defaultUrl = new URL(getRelativeLocaleUrl(defaultLocale), origin);
   const entries = pages
     .map(
       ({ url }) => `  <url>
     <loc>${url}</loc>
 ${pages.map((alternate) => `    <xhtml:link rel="alternate" hreflang="${alternate.locale}" href="${alternate.url}" />`).join("\n")}
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.roypm.es/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${defaultUrl}" />
   </url>`,
     )
     .join("\n");

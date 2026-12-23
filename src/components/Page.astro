@@ -1,6 +1,7 @@
 ---
 import { Font, getImage } from "astro:assets";
 import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import ContactBubble from "./ContactBubble.astro";
 import ContactSection from "./ContactSection.astro";
 import EducationSection from "./EducationSection.astro";
@@ -27,33 +28,32 @@ const name = home?.data.name ?? "";
 const role = home?.data.role ?? "";
 const description = home?.data.sentence ?? "";
 const siteUrl = Astro.site ?? new URL("https://www.roypm.es");
-const pageUrl = new URL(Astro.url.pathname, siteUrl);
 const socialImage = home?.data.photo
   ? await getImage({ src: home.data.photo, width: 1200, height: 630, fit: "cover", format: "jpg" })
   : undefined;
 const localeUrls = {
-  es: new URL("/", siteUrl),
-  en: new URL("/en/", siteUrl),
-  ca: new URL("/ca/", siteUrl),
+  es: new URL(getRelativeLocaleUrl("es"), siteUrl),
+  en: new URL(getRelativeLocaleUrl("en"), siteUrl),
+  ca: new URL(getRelativeLocaleUrl("ca"), siteUrl),
 };
 ---
 
 <html lang={locale} class="bg-tea-green-900">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>{name ? `${name} — ${role}` : "Portfolio"}</title>
     {description && <meta name="description" content={description} />}
-    <link rel="canonical" href={pageUrl} />
+    <link rel="canonical" href={localeUrls[locale]} />
     {Object.entries(localeUrls).map(([code, url]) => <link rel="alternate" hreflang={code} href={url} />)}
     <link rel="alternate" hreflang="x-default" href={localeUrls.es} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={locale === "ca" ? "ca_ES" : locale === "en" ? "en_US" : "es_ES"} />
     <meta property="og:title" content={name ? `${name} — ${role}` : "Portfolio"} />
     {description && <meta property="og:description" content={description} />}
-    <meta property="og:url" content={pageUrl} />
+    <meta property="og:url" content={localeUrls[locale]} />
     {socialImage && <meta property="og:image" content={new URL(socialImage.src, siteUrl)} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={name ? `${name} — ${role}` : "Portfolio"} />

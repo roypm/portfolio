@@ -10,8 +10,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "wrangler types && astro check",
-    "test": "vitest run",
+    "check": "astro check",
+    "test": "node --test test/site.test.mjs",
     "deploy": "astro build && wrangler deploy",
     "astro": "astro"
   },
@@ -30,9 +30,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@cloudflare/vitest-pool-workers": "^0.22.0",
+    "@types/node": "^22.20.8",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.11",
     "wrangler": "^4.137.0"
   }
 }
